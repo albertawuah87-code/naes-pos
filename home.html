@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAES POS Login</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111;
+  color: white;
+}
+.box {
+  width: 320px;
+  padding: 25px;
+  background: rgba(0,0,0,0.8);
+  border-radius: 12px;
+  text-align: center;
+}
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: none;
+}
+button {
+  width: 95%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+#message { margin-top: 10px; font-size: 14px; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>NAES POS LOGIN</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="message"></p>
+</div>
+
+<script>
+// ==================== PERMANENT ADMIN SETUP ====================
+function initializeAdmin() {
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+
+  const adminExists = users.some(u => u.username === "admin");
+
+  if (!adminExists) {
+    users.unshift({
+      username: "admin",
+      password: "1234",
+      role: "admin",
+      status: "ACTIVE",
+      permissions: ["pos_sales","products","add_stock","sales_history","daily_report","clear_sales_data","customers","admin_panel"]
+    });
+    localStorage.setItem("pos_users", JSON.stringify(users));
+    console.log("✅ Default Admin created");
+  }
+}
+
+initializeAdmin();
+
+// Login Function
+function login() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const msg = document.getElementById("message");
+
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  
+ 
+const foundUser = users.find(
+    u => u.username === username && u.password === password
+);
+
+if (!foundUser) {
+    msg.style.color = "red";
+    msg.textContent = "Invalid Username or Password ❌";
+    return;
+}
+
+
+// ✅ SAVE ONLY ONCE (IMPORTANT FIX)
+
+localStorage.setItem("userData", JSON.stringify(foundUser));
+localStorage.setItem("currentUser", foundUser.username);
+
+  if (foundUser.status === "BLOCKED") {
+    msg.style.color = "red";
+    msg.textContent = "❌ Your account is blocked";
+    return;
+  }
+
+  // Save full user data
+ // ✅ LOCATION: login.html script inside login()
+
+sessionStorage.setItem("currentUser", JSON.stringify(foundUser));
+sessionStorage.setItem("userData", JSON.stringify(foundUser));
+  msg.style.color = "lightgreen";
+  msg.textContent = `✅ Welcome ${username}!`;
+
+  setTimeout(() => {
+    window.location.href = "dashboard.html";
+  }, 800);
+}
+
+<!-- YOUR LOGIN HTML ABOVE -->
+
+
+</script>
+
+</body>
+</html>

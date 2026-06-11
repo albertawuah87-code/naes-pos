@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management - NAES POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<script>
+if (!localStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+<body>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const raw = sessionStorage.getItem("userData");
+
+    if (!raw) {
+        window.location.href = "home.html";
+        return;
+    }
+
+    let user;
+
+    try {
+        user = JSON.parse(raw);
+    } catch (e) {
+        sessionStorage.clear();
+        window.location.href = "home.html";
+        return;
+    }
+
+    console.log("LOGIN USER:", user);
+
+    // 🔥 FLEXIBLE CHECK (THIS FIXES YOUR ISSUE)
+    const role = user.role || "";
+    const perms = user.permissions || [];
+
+    const canAccessProducts =
+        role === "admin" ||
+        perms.includes("view_products") ||
+        perms.includes("products");
+
+    if (!canAccessProducts) {
+        alert("🚫 Access denied to Products page");
+        window.location.href = "dashboard.html";
+    }
+
+});
+</script>
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar">
+
+    <h3>NAES POS</h3>
+    <button id="dashboardBtn" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+    
+    <button onclick="location.href='stock.html'">➕ Add Stock</button>
+    
+
+</div>
+
+<!-- ================= MAIN ================= -->
+<div class="main-content">
+
+    <h1>Stock Management</h1>
+
+    <p id="stockMessage">Loading products...</p>
+
+    <!-- ================= STOCK TABLE ================= -->
+    <table id="stockTable" border="1" width="100%">
+
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Stock</th>
+                <th>Cost Price</th>
+                <th>Selling Price</th>
+                <th>Expiry Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="stockBody"></tbody>
+
+    </table>
+
+</div>
+
+
+
+<script>
+if (!sessionStorage.getItem("currentUser")) {
+  window.location.href = "home.html";
+}
+</script>
+
+
+<!-- ================= DEBUG ================= -->
+<script>
+console.log("RAW PRODUCTS FROM STORAGE:", localStorage.getItem("products"));
+</script>
+
+<!-- ================= MAIN SCRIPT ================= -->
+<script src="script.js"></script>
+
+<!-- ================= SAFETY FIX ================= -->
+<script>
+
+window.addEventListener("load", function () {
+
+    // wait a bit for script.js to finish loading
+    setTimeout(() => {
+
+        const body = document.getElementById("stockBody");
+        const msg = document.getElementById("stockMessage");
+
+        if (!body) return;
+
+        if (!products || products.length === 0) {
+            msg.innerText = "No products found in system";
+            return;
+        }
+
+        msg.innerText = "";
+
+        body.innerHTML = "";
+
+        products.forEach(p => {
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${p.name || ""}</td>
+                <td>${p.stock || 0}</td>
+                <td>${p.cost || 0}</td>
+                <td>${p.price || 0}</td>
+                <td>${p.expiry || "N/A"}</td>
+                <td>
+                    <button onclick="addStock('${p.name}')">
+                        ➕ Add Stock
+                    </button>
+                </td>
+            `;
+
+            body.appendChild(row);
+        });
+
+    }, 300);
+
+});
+
+</script>
+
+</body>
+</html>

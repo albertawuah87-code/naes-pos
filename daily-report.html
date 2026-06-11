@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Report - NAES POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <script>
+if (!sessionStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+
+<div class="sidebar">
+
+<h3>NAES POS</h3>
+
+<button onclick="location.href='dashboard.html'">
+🏠 Dashboard
+</button>
+
+
+
+<button onclick="location.href='daily-report.html'">
+📊 Daily Report
+</button>
+
+
+</button>
+
+</div>
+
+<div class="main-content">
+
+<h1>Daily Sales Report</h1>
+
+<div class="stats">
+
+<div>
+<h3>Total Sales</h3>
+<span id="dailySales">0</span>
+</div>
+
+<div>
+<h3>Revenue</h3>
+<span id="dailyRevenue">0.00</span>
+</div>
+
+<div>
+<h3>Profit</h3>
+<span id="profit">0.00</span>
+</div>
+
+</div>
+
+<hr>
+
+<h2>Best Selling Products</h2>
+
+<div id="bestSellingProducts">
+
+</div>
+
+<hr>
+
+<button onclick="exportSalesReport()">
+📥 Export Report
+</button>
+
+</div>
+
+
+<script>
+window.onload = function () {
+    updateDailyReport();
+};
+</script>
+
+<script src="script.js"></script>
+
+</body>
+</html>

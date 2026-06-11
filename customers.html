@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customers - NAES POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <script>
+if (!sessionStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+
+<div class="sidebar">
+
+<h3>NAES POS</h3>
+
+<button onclick="location.href='dashboard.html'">
+🏠 Dashboard
+</button>
+
+
+
+<button onclick="location.href='customers.html'">
+👥 Customers
+</button>
+
+
+
+</div>
+
+<div class="main-content">
+
+<h1>Customer Database</h1>
+
+<input
+type="text"
+id="customerSearch"
+placeholder="Search Customer..."
+onkeyup="searchCustomers()">
+
+<br><br>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Name</th>
+<th>Phone</th>
+</tr>
+
+</thead>
+
+<tbody id="customerBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales History - NAES POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <script>
+if (!sessionStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+
+<div class="sidebar">
+
+<h3>NAES POS</h3>
+
+<button id="dashboardBtn" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+
+
+
+<button onclick="location.href='sales-history.html'">
+📄 Sales History
+</button>
+
+
+
+</div>
+
+<div class="main-content">
+
+<h1>Sales History</h1>
+
+<input
+type="text"
+id="salesSearch"
+placeholder="Search Receipt"
+onkeyup="searchSales()">
+
+<br><br>
+
+<table id="salesHistoryTable">
+
+    <button onclick="showDailySalesLog()" style="background:blue;color:white;padding:10px;">
+View Full Sales Log </button>
+
+<div id="dailySalesLog" style="margin-top:20px;"></div>
+
+
+<thead>
+
+<tr>
+<th>Receipt ID</th>
+<th>Date</th>
+<th>Total</th>
+<th>View</th>
+</tr>
+
+</thead>
+
+<tbody id="salesHistoryBody"></tbody>
+
+</tbody>
+
+</table>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

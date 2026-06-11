@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      padding: 20px; 
+      background: #f8f9fa;
+    }
+    .box {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input, select, button {
+      padding: 12px;
+      margin: 8px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #1e3a8a;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #2a4a9c; }
+
+    .user {
+      background: #f1f1f1;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-info { flex: 1; }
+    .status {
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .active { background: #d4edda; color: #155724; }
+    .blocked { background: #f8d7da; color: #721c24; }
+
+    .action-btn {
+      padding: 6px 12px;
+      margin-left: 5px;
+      font-size: 14px;
+    }
+    .block-btn { background: #dc3545; }
+    .unblock-btn { background: #ffc107; color: black; }
+    .edit-btn { background: #17a2b8; }
+    .delete-btn { background: #6c757d; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+    }
+    .permissions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>ADMIN PANEL</h2>
+
+  <h3>Add New User</h3>
+  <input id="newUser" placeholder="Username">
+<input id="newPass" placeholder="Password">
+  
+  <select id="role">
+    <option value="admin">Admin</option>
+<option value="cashier">Cashier</option>
+
+  </select>
+
+  <button onclick="addUser()">Add User</button>
+
+  <hr>
+  <h3>Users List</h3>
+  <div id="userList"></div>
+</div>
+
+<!-- Edit Permissions Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h3>Edit Permissions - <span id="editUsername"></span></h3>
+    <input type="hidden" id="editIndex">
+    
+    <div class="permissions-grid" id="permissionsGrid"></div>
+
+    <button onclick="savePermissions()">Save Permissions</button>
+    <button onclick="closeModal()" style="background:#6c757d;">Cancel</button>
+  </div>
+</div>
+
+<script>
+
+const allPermissions = [ 
+    { code: "make_sale", name: "POS Sales" }, 
+    { code: "view_products", name: "Products" }, 
+    { code: "manage_inventory", name: "Add Stock" }, 
+    { code: "view_reports", name: "Sales History" }, 
+    { code: "view_daily_reports", name: "Daily Report" }, 
+    { code: "clear_data", name: "Clear All Sales Data" }, 
+    { code: "manage_customers", name: "Customers" }, 
+    { code: "view_admin_panel", name: "Admin Panel" } 
+];
+
+
+// Load users
+function loadUsers() {
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  const container = document.getElementById("userList");
+  container.innerHTML = "";
+
+  if (users.length === 0) {
+    container.innerHTML = "<p>No users yet.</p>";
+    return;
+  }
+
+  users.forEach((user, index) => {
+    const isBlocked = user.status === "BLOCKED";
+    
+    const div = document.createElement("div");
+    div.className = "user";
+    div.innerHTML = `
+      <div class="user-info">
+        <strong>${user.username}</strong> (${user.role})
+        <span class="status ${isBlocked ? 'blocked' : 'active'}">
+          ${isBlocked ? 'BLOCKED' : 'ACTIVE'}
+        </span>
+      </div>
+      <div>
+        <button class="action-btn edit-btn" onclick="editPermissions(${index})">Permissions</button>
+        <button class="action-btn ${isBlocked ? 'unblock-btn' : 'block-btn'}" 
+                onclick="toggleBlock(${index})">
+          ${isBlocked ? 'Unblock' : 'Block'}
+        </button>
+        <button class="action-btn delete-btn" onclick="deleteUser(${index})">Delete</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+function getPermissions(role) {
+  if (role === "admin") {
+    return [
+      "make_sale",
+      "view_products",
+      "manage_inventory",
+      "view_reports",
+      "view_daily_reports",
+      "manage_customers",
+      "view_admin_panel"
+    ];
+  }
+
+  if (role === "cashier") {
+    return ["make_sale", "view_products", "manage_inventory"];
+  }
+
+  return [];
+}
+// Add User
+function addUser() {
+  const username = document.getElementById("newUser").value.trim();
+  const password = document.getElementById("newPass").value.trim();
+  const role = document.getElementById("role").value;
+
+  if (!username || !password) {
+    alert("Username and Password are required!");
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+
+  if (users.some(u => u.username === username)) {
+    alert("Username already exists!");
+    return;
+  }
+
+  const defaultPerms = role === "admin" 
+    ? allPermissions.map(p => p.code) 
+    : ["make_sale", "print_receipt"];
+
+  users.push({
+    username: username,
+    password: password,
+    role: role,
+    status: "ACTIVE",
+   permissions: getPermissions(role)
+});
+
+
+  localStorage.setItem("pos_users", JSON.stringify(users));
+
+  document.getElementById("newUser").value = "";
+  document.getElementById("newPass").value = "";
+
+  alert("User added successfully!");
+  loadUsers();
+}
+
+// Edit Permissions
+function editPermissions(index) {
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  const user = users[index];
+
+  document.getElementById("editIndex").value = index;
+  document.getElementById("editUsername").textContent = user.username;
+
+  const grid = document.getElementById("permissionsGrid");
+  grid.innerHTML = "";
+
+  allPermissions.forEach(perm => {
+    const checked = user.permissions.includes(perm.code) ? "checked" : "";
+    grid.innerHTML += `
+      <div>
+        <input type="checkbox" id="perm_${perm.code}" ${checked}>
+        <label for="perm_${perm.code}">${perm.name}</label>
+      </div>
+    `;
+  });
+
+  document.getElementById("editModal").style.display = "flex";
+}
+
+// Save Permissions
+function savePermissions() {
+  const index = document.getElementById("editIndex").value;
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  const user = users[index];
+
+  user.permissions = [];
+  allPermissions.forEach(perm => {
+    if (document.getElementById(`perm_${perm.code}`).checked) {
+      user.permissions.push(perm.code);
+    }
+  });
+
+  localStorage.setItem("pos_users", JSON.stringify(users));
+  closeModal();
+  loadUsers();
+  alert("Permissions updated successfully!");
+}
+
+function closeModal() {
+  document.getElementById("editModal").style.display = "none";
+}
+
+// Toggle Block / Unblock
+function toggleBlock(index) {
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  if (users[index].role === "admin") {
+    alert("You cannot block the Admin account!");
+    return;
+  }
+  users[index].status = users[index].status === "ACTIVE" ? "BLOCKED" : "ACTIVE";
+  localStorage.setItem("pos_users", JSON.stringify(users));
+  loadUsers();
+}
+
+// Delete User
+function deleteUser(index) {
+  if (!confirm("Delete this user?")) return;
+  let users = JSON.parse(localStorage.getItem("pos_users")) || [];
+  users.splice(index, 1);
+  localStorage.setItem("pos_users", JSON.stringify(users));
+  loadUsers();
+}
+
+// Load users on page load
+window.onload = loadUsers;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket POS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<script>
+if (!localStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+
+<body>
+
+    <script>
+if (!sessionStorage.getItem("userData")) {
+    window.location.href = "home.html";
+}
+</script>
+
+
+    <script>
+if (!sessionStorage.getItem("currentUser")) {
+  window.location.href = "home.html";
+}
+</script>
+
+
+<!-- ================= HEADER ================= -->
+<div class="header">
+    <div class="logo">NAES</div>
+
+    <div>
+        <h1>PHIMENS SUPERMARKET</h1>
+        <p>UMaT SRID - Takoradi</p>
+        <p>POS SALES SYSTEM</p>
+        <p id="liveDateTime"></p>
+    </div>
+</div>
+
+<hr>
+
+<!-- ================= STATS ================= -->
+<div class="stats">
+
+    <div>
+        <h3>Products</h3>
+        <span id="productCount">0</span>
+    </div>
+
+    
+
+    <div>
+        <h3>Total Items</h3>
+        <span id="itemCount">0</span>
+    </div>
+
+    <div>
+        <h3>Receipts</h3>
+        <span id="receiptCount">0</span>
+    </div>
+
+    <div>
+        <h3>Total Sales</h3>
+        <span id="salesValue">0.00</span>
+    </div>
+
+    <div>
+        <h3>Revenue</h3>
+        <span id="revenue">0.00</span>
+    </div>
+
+</div>
+
+<hr>
+
+<!-- ================= MAIN CONTAINER ================= -->
+<div class="main-container">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+
+        <h3>Cashier Information</h3>
+
+        <input type="text" id="cashierName" placeholder="Cashier Name">
+
+        <input type="text" id="customerName" placeholder="Customer Name (Optional)">
+
+        <input type="text" id="customerPhone" placeholder="Customer Phone">
+
+        <input type="text" id="searchProduct" placeholder="Search Product..." onkeyup="searchProducts()">
+
+        <input type="text" id="barcode" placeholder="Enter Barcode" onkeyup="searchBarcode()">
+
+        <select id="productSelect">
+            <option value="">Select Product</option>
+        </select>
+
+        <input type="number" id="quantity" value="1" min="1">
+
+        <button onclick="addItem()">Add Item</button>
+        <button onclick="clearCart()">Clear Cart</button>
+
+        <h3>Sales Cart</h3>
+
+        <table border="1" width="100%" id="cartTable">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Stock Balance</th>
+                    <th>Amount (GHS)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="cart"></tbody>
+        </table></div>
+
+        
+
+    </div>
+
+    
+    <div class="left-panel">
+
+        <h3>Total: GHS <span id="total">0.00</span></h3>
+
+        <input type="number" id="amountPaid" placeholder="Amount Paid">
+        <input type="number" id="discount" placeholder="Discount (%)" value="0">
+
+        <button onclick="calculateChange()">Calculate Change</button>
+
+        <h3>Change: GHS <span id="change">0.00</span></h3>
+
+    </div>
+
+</div>
+
+<hr>
+
+<!-- ================= RECEIPT ================= -->
+<h1>Receipt</h1>
+
+<div id="receipt" style="
+    border:1px solid black;
+    padding:15px;
+    margin-top:20px;
+    background:white;
+"></div>
+
+<button onclick="generateReceipt()">Generate Receipt</button>
+<button onclick="printReceipt()">Print Receipt</button>
+
+<!-- FIXED TYPO -->
+<input type="text" id="salesSearch" placeholder="Search Receipt" onkeyup="searchSales()">
+
+<hr>
+
+<!-- ================= BEST SELLING ================= -->
+
+<div class="hidden">
+    <h2>Best Selling Products</h2>
+<div id="bestSellingProducts"></div>
+</div>
+
+<hr>
+
+<div class="hidden">
+
+<!-- ================= DAILY SUMMARY ================= -->
+<h2>Daily Summary</h2>
+</div>
+
+<div class="hidden">
+<p>
+Total Sales Today:
+<span id="dailySales">0</span>
+</p>
+</div>
+
+<div class="hidden">
+<p>
+Revenue Today:
+GHS <span id="dailyRevenue">0.00</span>
+</p>
+</div>
+
+
+<div class="hidden">
+<div>
+    <h3>Profit</h3>
+    
+    <span id="profit">0.00</span>
+</div>
+</div>
+
+<button onclick="exportSalesReport()">Export Sales Report</button>
+<button onclick="backupData()">Backup POS Data</button>
+
+<input type="file" id="restoreFile">
+<button onclick="restoreData()">Restore Backup</button>
+
+<hr>
+
+<!-- QR + LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- BACK TO DASHBOARD -->
+<button onclick="location.href='dashboard.html'">
+⬅ Back to Dashboard
+</button>
+
+<input type="date" id="dateSearch" onkeyup="searchByDate()">
+
+
+<hr>
+
+<!-- SIGN OUT -->
+<div style="text-align:center; margin:20px;">
+    <button onclick="logout()" style="
+        background:red;
+        color:white;
+        padding:10px 20px;
+        border:none;
+        border-radius:5px;
+        cursor:pointer;
+    ">
+        Sign Out
+    </button>
+
+    
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

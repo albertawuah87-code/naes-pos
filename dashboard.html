@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>NAES Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- =========================
+     SESSION CHECK (SAFE)
+========================= -->
+<script>
+const user = JSON.parse(sessionStorage.getItem("userData"));
+
+if (!user) {
+    window.location.href = "home.html";
+}
+</script>
+
+<!-- =========================
+     SIDEBAR
+========================= -->
+<div class="sidebar">
+
+<h3>NAES POS</h3>
+<button id="dashboardBtn" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+
+<button id="posSalesBtn" onclick="location.href='index.html'">🛒 POS Sales</button>
+<button id="productsBtn" onclick="location.href='products.html'">📦 Products</button>
+<button id="addStockBtn" onclick="location.href='stock.html'">➕ Add Stock</button>
+<button id="salesHistoryBtn" onclick="location.href='sales-history.html'">📄 Sales History</button>
+<button id="dailyReportBtn" onclick="location.href='daily-report.html'">📊 Daily Report</button>
+<button id="btnCustomers" onclick="location.href='customers.html'">👥 Customers</button>
+<button id="btnAdmin" onclick="location.href='admin.html'">⚙ Admin Panel</button>
+
+<button onclick="logout()">🚪 Sign Out</button>
+
+</div>
+
+<!-- =========================
+     MAIN DASHBOARD
+========================= -->
+<div class="main-content">
+
+<div class="dashboard-card">
+
+    <h1>👋 Welcome Back,</h1>
+
+    <p class="subtitle">NAES POS System Dashboard</p>
+
+    <div class="info-box">
+        <p>📊 Manage your business in one place</p>
+        <p>🛒 Process sales faster</p>
+        <p>📦 Track stock in real-time</p>
+        <p>📈 Monitor daily performance</p>
+    </div>
+
+   
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-actions">
+
+        <button id="quickPos" onclick="location.href='index.html'">🛒 Start POS</button>
+        <button id="quickProducts" onclick="location.href='products.html'">📦 Products</button>
+        <button id="quickStock" onclick="location.href='stock.html'">📊 Stock</button>
+        <button id="quickReports" onclick="location.href='daily-report.html'">📈 Reports</button>
+
+    </div>
+
+</div>
+
+</div>
+
+
+<!-- =========================
+     MAIN SCRIPT (CLEAN SYSTEM)
+========================= -->
+<script>
+
+/* =========================
+   LOGOUT
+========================= */
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "home.html";
+}
+
+/* =========================
+   BLOCK CHECK
+========================= */
+function checkIfBlocked() {
+
+    const user = JSON.parse(sessionStorage.getItem("userData"));
+    if (!user) return;
+
+    let blockedUsers = JSON.parse(localStorage.getItem("blockedUsers")) || [];
+
+    if (blockedUsers.includes(user.username)) {
+        alert("🚫 Your account has been blocked.");
+        sessionStorage.clear();
+        window.location.href = "home.html";
+    }
+}
+
+/* =========================
+   DASHBOARD STATS
+========================= */
+function loadDashboardStats() {
+
+    const sales = JSON.parse(localStorage.getItem("pos_sales_history")) || [];
+    const products = JSON.parse(localStorage.getItem("products")) || [];
+    const users = JSON.parse(localStorage.getItem("pos_users")) || [];
+
+    let revenue = 0;
+
+    sales.forEach(s => {
+        revenue += Number(s.total || 0);
+    });
+
+    const box = document.getElementById("dashboardStats");
+
+    if (box) {
+        box.innerHTML = `
+            <div class="stat-card">💰 Revenue: GHS ${revenue.toFixed(2)}</div>
+            <div class="stat-card">🧾 Sales: ${sales.length}</div>
+            <div class="stat-card">📦 Products: ${products.length}</div>
+            <div class="stat-card">👥 Users: ${users.length}</div>
+        `;
+    }
+}
+
+/* =========================
+   PERMISSIONS SYSTEM
+========================= */
+function applyPermissions() {
+
+    const user = JSON.parse(sessionStorage.getItem("userData"));
+    if (!user) return;
+
+    const perms = user.permissions || [];
+
+    const sidebar = {
+        posSalesBtn: "make_sale",
+        productsBtn: "view_products",
+        addStockBtn: "manage_inventory",
+        salesHistoryBtn: "view_reports",
+        dailyReportBtn: "view_daily_reports",
+        btnCustomers: "manage_customers",
+        btnAdmin: "view_admin_panel"
+    };
+
+    for (let id in sidebar) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.style.display = perms.includes(sidebar[id]) ? "block" : "none";
+        }
+    }
+
+    const quick = {
+        quickPos: "make_sale",
+        quickProducts: "view_products",
+        quickStock: "manage_inventory",
+        quickReports: "view_daily_reports"
+    };
+
+    for (let id in quick) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.style.display = perms.includes(quick[id]) ? "inline-block" : "none";
+        }
+    }
+
+    const adminPanel = document.getElementById("adminPanel");
+    if (adminPanel) {
+        adminPanel.style.display = perms.includes("view_admin_panel") ? "block" : "none";
+    }
+}
+
+function hideAllSections() {
+    document.getElementById("homeSection").style.display = "none";
+    document.getElementById("productsSection").style.display = "none";
+    document.getElementById("stockSection").style.display = "none";
+    document.getElementById("salesSection").style.display = "none";
+}
+
+function showSection(section) {
+
+    hideAllSections();
+
+    if (section === "products") {
+        document.getElementById("productsSection").style.display = "block";
+    }
+
+    if (section === "stock") {
+        document.getElementById("stockSection").style.display = "block";
+    }
+
+    if (section === "sales") {
+        document.getElementById("salesSection").style.display = "block";
+    }
+
+    if (section === "home") {
+        document.getElementById("homeSection").style.display = "block";
+    }
+}
+
+/* =========================
+   INIT SYSTEM
+========================= */
+window.addEventListener("DOMContentLoaded", function () {
+
+    checkIfBlocked();
+    applyPermissions();
+    loadDashboardStats();
+
+});
+
+/* =========================
+   AUTO REFRESH STATS
+========================= */
+setInterval(() => {
+    loadDashboardStats();
+}, 5000);
+
+</script>
+
+<script src="script.js" defer></script>#111
+</body>
+</html>
